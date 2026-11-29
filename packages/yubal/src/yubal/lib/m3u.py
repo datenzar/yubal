@@ -8,6 +8,7 @@ import logging
 from os.path import relpath
 from pathlib import Path
 
+from yubal.config import DEFAULT_PLAYLISTS_DIR
 from yubal.models.track import TrackMetadata
 from yubal.utils.filename import format_playlist_filename
 
@@ -78,6 +79,7 @@ def write_m3u(
     tracks: list[tuple[TrackMetadata, Path]],
     *,
     ascii_filenames: bool = False,
+    playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
 ) -> Path:
     """Write an M3U playlist file to the Playlists folder.
 
@@ -91,6 +93,7 @@ def write_m3u(
         playlist_id: Unique playlist ID (last 8 chars appended to filename).
         tracks: List of tuples containing (TrackMetadata, file_path) for each track.
         ascii_filenames: If True, transliterate unicode to ASCII in filenames.
+        playlists_dir: Folder for the M3U file, relative to base_path.
 
     Returns:
         Path to the written M3U file.
@@ -102,15 +105,15 @@ def write_m3u(
         >>> print(m3u_path)
         /music/_Playlists/My Favorites [z123abc].m3u
     """
-    # Create _Playlists directory
-    playlists_dir = base_path / "_Playlists"
-    playlists_dir.mkdir(parents=True, exist_ok=True)
+    # Create playlists directory
+    playlists_path = base_path / playlists_dir
+    playlists_path.mkdir(parents=True, exist_ok=True)
 
     # Build M3U file path with ID suffix
     filename = format_playlist_filename(
         playlist_name, playlist_id, ascii_filenames=ascii_filenames
     )
-    m3u_path = playlists_dir / f"{filename}.m3u"
+    m3u_path = playlists_path / f"{filename}.m3u"
 
     # Generate and write content
     content = generate_m3u(tracks, m3u_path, playlist_name)

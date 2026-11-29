@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+DEFAULT_PLAYLISTS_DIR = "_Playlists"
+
 
 class AudioCodec(StrEnum):
     """Supported audio output codecs."""
@@ -65,6 +67,8 @@ class PlaylistDownloadConfig:
         max_items: Maximum number of tracks to download.
         apply_replaygain: Whether to apply ReplayGain tags using rsgain.
         cache_path: Directory for extraction cache. None disables caching.
+        playlists_dir: Folder for M3U files and playlist covers, relative to
+            the download base path.
     """
 
     download: DownloadConfig
@@ -74,3 +78,4 @@ class PlaylistDownloadConfig:
     max_items: int | None = None
     apply_replaygain: bool = True
     cache_path: Path | None = None
+    playlists_dir: str = DEFAULT_PLAYLISTS_DIR

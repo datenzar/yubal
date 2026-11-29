@@ -65,3 +65,35 @@ class TestSyncServiceAudioQuality:
                 config = mock_create.call_args[0][0]
                 assert config.download.quality == 3
                 assert config.download.codec == AudioCodec(codec)
+
+
+class TestSyncServicePlaylistsDir:
+    """Tests for playlists_dir flowing from SyncService to PlaylistDownloadConfig."""
+
+    def test_playlists_dir_passed_to_config(self, tmp_path: Path) -> None:
+        """playlists_dir should be forwarded to PlaylistDownloadConfig."""
+        service = SyncService(
+            base_path=tmp_path,
+            audio_format="opus",
+            playlists_dir="Playlists",
+        )
+
+        with patch(
+            "yubal_api.services.sync_service.create_playlist_downloader"
+        ) as mock_create:
+            mock_create.return_value = None
+
+            try:
+                service.run(
+                    "https://example.com", None, __import__("yubal").CancelToken()
+                )
+            except Exception:
+                pass
+
+            config = mock_create.call_args[0][0]
+            assert config.playlists_dir == "Playlists"
+
+    def test_playlists_dir_defaults_to_underscore_folder(self, tmp_path: Path) -> None:
+        """playlists_dir should keep the existing folder when not specified."""
+        service = SyncService(base_path=tmp_path, audio_format="opus")
+        assert service.playlists_dir == "_Playlists"

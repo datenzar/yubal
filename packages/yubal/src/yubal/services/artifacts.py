@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 from typing import NamedTuple, Protocol
 
+from yubal.config import DEFAULT_PLAYLISTS_DIR
 from yubal.lib.m3u import write_m3u
 from yubal.models.enums import ContentKind, DownloadStatus
 from yubal.models.results import DownloadResult
@@ -70,8 +71,14 @@ class PlaylistArtifactsService:
         >>> artifacts.cover  # Path or None
     """
 
-    def __init__(self, *, ascii_filenames: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        ascii_filenames: bool = False,
+        playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
+    ) -> None:
         self._ascii_filenames = ascii_filenames
+        self._playlists_dir = playlists_dir
 
     # ============================================================================
     # PUBLIC API - Main entry point for playlist artifact generation
@@ -190,6 +197,7 @@ class PlaylistArtifactsService:
             playlist_info.playlist_id,
             tracks,
             ascii_filenames=self._ascii_filenames,
+            playlists_dir=self._playlists_dir,
         )
         logger.info(
             "Generated M3U playlist: '%s'",
@@ -266,6 +274,7 @@ class PlaylistArtifactsService:
             playlist_info.playlist_id,
             playlist_info.cover_url,
             ascii_filenames=self._ascii_filenames,
+            playlists_dir=self._playlists_dir,
         )
         if cover_path:
             logger.info(

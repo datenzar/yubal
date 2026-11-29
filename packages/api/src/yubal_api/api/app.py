@@ -171,6 +171,7 @@ def create_services(repository: SubscriptionRepository) -> Services:
         ytmusic_lyrics_fallback=settings.ytmusic_lyrics_fallback,
         apply_replaygain=settings.replaygain,
         ascii_filenames=settings.ascii_filenames,
+        playlists_dir=settings.playlists_dir,
         download_ugc=settings.download_ugc,
         subscription_service=subscription_service,
         cache_path=settings.cache_path,

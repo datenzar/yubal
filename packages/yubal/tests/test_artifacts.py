@@ -235,6 +235,28 @@ class TestPlaylistArtifactsService:
         # Should only include SUCCESS and SKIPPED (2 items)
         assert len(tracks) == 2
 
+    @patch("yubal.utils.cover.fetch_cover")
+    def test_compose_uses_configured_playlists_dir(
+        self,
+        mock_fetch: MagicMock,
+        playlist_info: PlaylistInfo,
+        download_results: list[DownloadResult],
+        tmp_path: Path,
+    ) -> None:
+        """Should write both artifacts to the configured folder."""
+        mock_fetch.return_value = b"\xff\xd8\xff\xe0"
+        composer = PlaylistArtifactsService(playlists_dir="Playlists")
+
+        m3u_path, cover_path = composer.compose(
+            tmp_path, playlist_info, download_results
+        )
+
+        assert m3u_path is not None
+        assert cover_path is not None
+        assert m3u_path.parent == tmp_path / "Playlists"
+        assert cover_path.parent == tmp_path / "Playlists"
+        assert not (tmp_path / "_Playlists").exists()
+
     def test_collect_tracks_excludes_missing_paths(
         self,
         composer: PlaylistArtifactsService,
