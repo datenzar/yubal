@@ -1,11 +1,19 @@
 """Filename sanitization utilities for safe filesystem paths."""
 
+import re
+import unicodedata
 from pathlib import Path
 
 from pathvalidate import sanitize_filename
 from unidecode import unidecode
 
 MAX_PATH_COMPONENT_BYTES = 240
+
+# Joiners and modifiers that only exist to shape emoji: zero width joiner,
+# text and emoji variation selectors, combining keycap, skin tones.
+_EMOJI_MODIFIERS = frozenset(
+    {"\u200d", "\ufe0e", "\ufe0f", "\u20e3", *map(chr, range(0x1F3FB, 0x1F400))}
+)
 
 
 def _truncate_utf8(s: str, max_bytes: int) -> str:
@@ -56,8 +64,31 @@ def clean_filename(s: str, *, ascii_filenames: bool = False) -> str:
     return sanitize_filename(s)
 
 
+def strip_symbols(s: str) -> str:
+    """Remove emoji and other pictographic symbols from a string.
+
+    Playlist titles often carry emoji, which some media servers cannot read
+    from network shares (Music Assistant skips such files on SMB). Letters,
+    digits and punctuation in any script are kept.
+
+    Example:
+        >>> strip_symbols("Weihnachtssongs 🎄 🌟 Die größten Hits 🎅")
+        'Weihnachtssongs Die größten Hits'
+    """
+    kept = "".join(
+        ch
+        for ch in s
+        if unicodedata.category(ch) != "So" and ch not in _EMOJI_MODIFIERS
+    )
+    return re.sub(r"\s+", " ", kept).strip()
+
+
 def format_playlist_filename(
-    playlist_name: str, playlist_id: str, *, ascii_filenames: bool = False
+    playlist_name: str,
+    playlist_id: str,
+    *,
+    ascii_filenames: bool = False,
+    strip_emoji: bool = False,
 ) -> str:
     """Format playlist filename with ID suffix to avoid collisions.
 
@@ -65,10 +96,14 @@ def format_playlist_filename(
         playlist_name: Name of the playlist (will be sanitized).
         playlist_id: Unique playlist ID (last 8 chars used as suffix).
         ascii_filenames: If True, transliterate unicode to ASCII.
+        strip_emoji: If True, drop emoji and other symbols from the name.
+            The M3U file keeps the full title in its #PLAYLIST line.
 
     Returns:
         Formatted filename without extension, e.g., "My Favorites [abcd1234]".
     """
+    if strip_emoji:
+        playlist_name = strip_symbols(playlist_name)
     safe_name = clean_filename(playlist_name, ascii_filenames=ascii_filenames)
     if not safe_name or not safe_name.strip():
         safe_name = "Untitled Playlist"

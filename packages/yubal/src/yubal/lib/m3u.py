@@ -80,6 +80,7 @@ def write_m3u(
     *,
     ascii_filenames: bool = False,
     playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
+    strip_emoji: bool = False,
 ) -> Path:
     """Write an M3U playlist file to the Playlists folder.
 
@@ -94,6 +95,7 @@ def write_m3u(
         tracks: List of tuples containing (TrackMetadata, file_path) for each track.
         ascii_filenames: If True, transliterate unicode to ASCII in filenames.
         playlists_dir: Folder for the M3U file, relative to base_path.
+        strip_emoji: If True, drop emoji and other symbols from the filename.
 
     Returns:
         Path to the written M3U file.
@@ -111,7 +113,10 @@ def write_m3u(
 
     # Build M3U file path with ID suffix
     filename = format_playlist_filename(
-        playlist_name, playlist_id, ascii_filenames=ascii_filenames
+        playlist_name,
+        playlist_id,
+        ascii_filenames=ascii_filenames,
+        strip_emoji=strip_emoji,
     )
     m3u_path = playlists_path / f"{filename}.m3u"
 

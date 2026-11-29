@@ -97,3 +97,26 @@ class TestSyncServicePlaylistsDir:
         """playlists_dir should keep the existing folder when not specified."""
         service = SyncService(base_path=tmp_path, audio_format="opus")
         assert service.playlists_dir == "_Playlists"
+
+    def test_strip_playlist_emoji_passed_to_config(self, tmp_path: Path) -> None:
+        """strip_playlist_emoji should be forwarded to PlaylistDownloadConfig."""
+        service = SyncService(
+            base_path=tmp_path,
+            audio_format="opus",
+            strip_playlist_emoji=True,
+        )
+
+        with patch(
+            "yubal_api.services.sync_service.create_playlist_downloader"
+        ) as mock_create:
+            mock_create.return_value = None
+
+            try:
+                service.run(
+                    "https://example.com", None, __import__("yubal").CancelToken()
+                )
+            except Exception:
+                pass
+
+            config = mock_create.call_args[0][0]
+            assert config.strip_playlist_emoji is True

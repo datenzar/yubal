@@ -115,6 +115,7 @@ class PlaylistDownloadService:
         self._composer = composer or PlaylistArtifactsService(
             ascii_filenames=config.download.ascii_filenames,
             playlists_dir=config.playlists_dir,
+            strip_emoji=config.strip_playlist_emoji,
         )
         self._replaygain = replaygain or ReplayGainService()
         self._cache = ExtractionCache(config.cache_path) if config.cache_path else None

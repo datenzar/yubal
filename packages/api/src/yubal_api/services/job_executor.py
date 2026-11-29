@@ -58,6 +58,7 @@ class JobExecutor:
         cache_path: Path | None = None,
         job_timeout: float = 1800,
         playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
+        strip_playlist_emoji: bool = False,
     ) -> None:
         """Initialize the job executor.
 
@@ -78,6 +79,8 @@ class JobExecutor:
             job_timeout: Maximum execution time per job in seconds.
             playlists_dir: Folder for M3U files and playlist covers, relative
                 to base_path.
+            strip_playlist_emoji: Whether to drop emoji and other symbols from
+                playlist filenames.
         """
         self._job_store = job_store
         self._base_path = base_path
@@ -93,6 +96,7 @@ class JobExecutor:
         self._cache_path = cache_path
         self._job_timeout = job_timeout
         self._playlists_dir = playlists_dir
+        self._strip_playlist_emoji = strip_playlist_emoji
 
         # Track background tasks to prevent GC during execution
         self._background_tasks: set[asyncio.Task[Any]] = set()
@@ -248,6 +252,7 @@ class JobExecutor:
                     self._cache_path,
                     self._audio_quality,
                     self._playlists_dir,
+                    self._strip_playlist_emoji,
                 )
                 result = await asyncio.to_thread(
                     sync_service.run,

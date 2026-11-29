@@ -279,6 +279,7 @@ class SyncService:
     cache_path: Path | None = None
     audio_quality: int = 0
     playlists_dir: str = DEFAULT_PLAYLISTS_DIR
+    strip_playlist_emoji: bool = False
     _codec: AudioCodec = field(init=False)
 
     def __post_init__(self) -> None:
@@ -324,6 +325,7 @@ class SyncService:
             cache_path=self.cache_path,
             audio_quality=self.audio_quality,
             playlists_dir=self.playlists_dir,
+            strip_playlist_emoji=self.strip_playlist_emoji,
         )
         return workflow.execute()
 
@@ -357,6 +359,7 @@ class _SyncWorkflow:
     cache_path: Path | None
     audio_quality: int
     playlists_dir: str
+    strip_playlist_emoji: bool
 
     # Workflow state
     content_info: ContentInfo | None = field(default=None, init=False)
@@ -414,6 +417,7 @@ class _SyncWorkflow:
             apply_replaygain=self.apply_replaygain,
             cache_path=self.cache_path,
             playlists_dir=self.playlists_dir,
+            strip_playlist_emoji=self.strip_playlist_emoji,
         )
         return create_playlist_downloader(config, cookies_path=self.cookies_path)
 
