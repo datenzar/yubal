@@ -312,6 +312,43 @@ class TestWriteM3U:
         # The relative path should go up one directory (from _Playlists)
         assert "../Radiohead/1997 - OK Computer/01 - Airbag.opus" in content
 
+    def test_custom_playlists_dir(
+        self, sample_track: TrackMetadata, tmp_path: Path
+    ) -> None:
+        """Should write to the configured folder and keep paths relative to it."""
+        track_path = tmp_path / "Radiohead" / "1997 - OK Computer" / "01 - Airbag.opus"
+
+        m3u_path = write_m3u(
+            tmp_path,
+            "My Favorites",
+            "PLtest12345678",
+            [(sample_track, track_path)],
+            playlists_dir="Playlists",
+        )
+
+        assert m3u_path == tmp_path / "Playlists" / "My Favorites [12345678].m3u"
+        assert not (tmp_path / "_Playlists").exists()
+        content = m3u_path.read_text(encoding="utf-8")
+        assert "../Radiohead/1997 - OK Computer/01 - Airbag.opus" in content
+
+    def test_nested_playlists_dir(
+        self, sample_track: TrackMetadata, tmp_path: Path
+    ) -> None:
+        """Should go up once per level of a nested playlists folder."""
+        track_path = tmp_path / "Radiohead" / "1997 - OK Computer" / "01 - Airbag.opus"
+
+        m3u_path = write_m3u(
+            tmp_path,
+            "My Favorites",
+            "PLtest12345678",
+            [(sample_track, track_path)],
+            playlists_dir="Lists/YouTube",
+        )
+
+        assert m3u_path.parent == tmp_path / "Lists" / "YouTube"
+        content = m3u_path.read_text(encoding="utf-8")
+        assert "../../Radiohead/1997 - OK Computer/01 - Airbag.opus" in content
+
     def test_different_ids_create_different_files(
         self, sample_track: TrackMetadata, tmp_path: Path
     ) -> None:

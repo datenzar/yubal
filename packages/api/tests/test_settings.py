@@ -259,3 +259,36 @@ class TestLyricsSettings:
         monkeypatch.setenv("YUBAL_YTMUSIC_LYRICS_FALLBACK", "false")
         settings = Settings()
         assert settings.ytmusic_lyrics_fallback is False
+
+
+class TestPlaylistsDir:
+    """Tests for the playlists folder setting."""
+
+    def test_default_playlists_dir(self) -> None:
+        assert _create_settings().playlists_dir == "_Playlists"
+
+    @pytest.mark.parametrize(
+        ("input_val", "expected"),
+        [
+            ("Playlists", "Playlists"),
+            ("Playlists/", "Playlists"),
+            (" Playlists ", "Playlists"),
+            ("Lists/YouTube", "Lists/YouTube"),
+        ],
+    )
+    def test_accepts_relative_paths(self, input_val: str, expected: str) -> None:
+        settings = _create_settings(playlists_dir=input_val)
+        assert settings.playlists_dir == expected
+
+    @pytest.mark.parametrize(
+        "invalid_dir",
+        ["", "  ", ".", "/playlists", "../playlists", "Lists/../../playlists"],
+    )
+    def test_rejects_paths_outside_data(self, invalid_dir: str) -> None:
+        with pytest.raises(ValidationError):
+            _create_settings(playlists_dir=invalid_dir)
+
+    def test_env_override(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("YUBAL_ROOT", str(TEST_ROOT))
+        monkeypatch.setenv("YUBAL_PLAYLISTS_DIR", "Playlists")
+        assert Settings().playlists_dir == "Playlists"

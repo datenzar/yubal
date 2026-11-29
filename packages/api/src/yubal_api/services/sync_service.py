@@ -23,6 +23,7 @@ from yubal import (
     TrackMetadata,
     create_playlist_downloader,
 )
+from yubal.config import DEFAULT_PLAYLISTS_DIR
 from yubal.models.enums import ContentKind
 from yubal.models.results import get_audio_bitrate
 from yubal.models.track import PlaylistInfo
@@ -277,6 +278,7 @@ class SyncService:
     download_ugc: bool = False
     cache_path: Path | None = None
     audio_quality: int = 0
+    playlists_dir: str = DEFAULT_PLAYLISTS_DIR
     _codec: AudioCodec = field(init=False)
 
     def __post_init__(self) -> None:
@@ -321,6 +323,7 @@ class SyncService:
             download_ugc=self.download_ugc,
             cache_path=self.cache_path,
             audio_quality=self.audio_quality,
+            playlists_dir=self.playlists_dir,
         )
         return workflow.execute()
 
@@ -353,6 +356,7 @@ class _SyncWorkflow:
     download_ugc: bool
     cache_path: Path | None
     audio_quality: int
+    playlists_dir: str
 
     # Workflow state
     content_info: ContentInfo | None = field(default=None, init=False)
@@ -409,6 +413,7 @@ class _SyncWorkflow:
             max_items=self.max_items,
             apply_replaygain=self.apply_replaygain,
             cache_path=self.cache_path,
+            playlists_dir=self.playlists_dir,
         )
         return create_playlist_downloader(config, cookies_path=self.cookies_path)
 

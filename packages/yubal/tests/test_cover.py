@@ -195,6 +195,22 @@ class TestWritePlaylistCover:
         assert cover_path == tmp_path / "_Playlists" / "My Favorites [12345678].jpg"
 
     @patch("yubal.utils.cover.fetch_cover")
+    def test_custom_playlists_dir(self, mock_fetch: MagicMock, tmp_path: Path) -> None:
+        """Should write the cover to the configured folder."""
+        mock_fetch.return_value = b"\xff\xd8\xff\xe0"
+
+        cover_path = write_playlist_cover(
+            tmp_path,
+            "My Favorites",
+            "PLtest12345678",
+            "https://example.com/cover.jpg",
+            playlists_dir="Playlists",
+        )
+
+        assert cover_path == tmp_path / "Playlists" / "My Favorites [12345678].jpg"
+        assert not (tmp_path / "_Playlists").exists()
+
+    @patch("yubal.utils.cover.fetch_cover")
     def test_sanitizes_playlist_name(
         self, mock_fetch: MagicMock, tmp_path: Path
     ) -> None:

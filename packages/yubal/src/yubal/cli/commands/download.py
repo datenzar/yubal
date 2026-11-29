@@ -16,7 +16,12 @@ from yubal.cli.formatting import (
 )
 from yubal.cli.logging import setup_logging
 from yubal.cli.state import ExtractionState
-from yubal.config import AudioCodec, DownloadConfig, PlaylistDownloadConfig
+from yubal.config import (
+    DEFAULT_PLAYLISTS_DIR,
+    AudioCodec,
+    DownloadConfig,
+    PlaylistDownloadConfig,
+)
 from yubal.exceptions import YubalError
 from yubal.models.enums import DownloadStatus
 from yubal.services import PlaylistDownloadService
@@ -80,6 +85,13 @@ def download_cmd(
             help="Transliterate unicode to ASCII in filenames.",
         ),
     ] = False,
+    playlists_dir: Annotated[
+        str,
+        typer.Option(
+            "--playlists-dir",
+            help="Folder for M3U files and playlist covers, relative to OUTPUT.",
+        ),
+    ] = DEFAULT_PLAYLISTS_DIR,
 ) -> None:
     """Download tracks from a YouTube Music URL.
 
@@ -122,6 +134,7 @@ def download_cmd(
             save_cover=not no_cover,
             max_items=max_items,
             apply_replaygain=not no_replaygain,
+            playlists_dir=playlists_dir,
         )
         service = PlaylistDownloadService(config, cookies_path=cookies)
 

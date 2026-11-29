@@ -3,7 +3,7 @@
 import tempfile
 from datetime import tzinfo
 from functools import cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -11,6 +11,7 @@ from croniter import croniter
 from pydantic import BeforeValidator, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from yubal import AudioCodec
+from yubal.config import DEFAULT_PLAYLISTS_DIR
 
 LogLevel = Annotated[
     Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
@@ -40,6 +41,21 @@ def _validate_cron_expression(v: str) -> str:
 
 
 CronExpression = Annotated[str, BeforeValidator(_validate_cron_expression)]
+
+
+def _validate_playlists_dir(v: str) -> str:
+    """Validate that the playlists folder stays inside the music library."""
+    if isinstance(v, str):
+        path = PurePosixPath(v.strip())
+        if not path.parts or path.is_absolute() or ".." in path.parts:
+            raise ValueError(
+                f"Playlists directory must be a relative path inside data: {v}"
+            )
+        return str(path)
+    return v
+
+
+PlaylistsDir = Annotated[str, BeforeValidator(_validate_playlists_dir)]
 
 
 class Settings(BaseSettings):
@@ -86,6 +102,12 @@ class Settings(BaseSettings):
     # Filename settings
     ascii_filenames: bool = Field(
         default=False, description="Transliterate unicode to ASCII in filenames"
+    )
+
+    # Playlist settings
+    playlists_dir: PlaylistsDir = Field(
+        default=DEFAULT_PLAYLISTS_DIR,
+        description="Folder for M3U files and playlist covers, relative to data",
     )
 
     # UGC settings
