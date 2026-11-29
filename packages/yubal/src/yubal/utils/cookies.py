@@ -13,6 +13,9 @@ logger = logging.getLogger(__name__)
 # Origin for SAPISIDHASH calculation
 YTM_ORIGIN = "https://music.youtube.com"
 
+# Line prefix that browser exports and yt-dlp put on HttpOnly cookies.
+HTTPONLY_PREFIX = "#HttpOnly_"
+
 # Essential cookies required for YouTube Music authentication.
 # Browser cookie exports often include many unnecessary cookies that can cause
 # HTTP 413 (Request Entity Too Large) errors. Only these are needed for auth.
@@ -75,6 +78,8 @@ def parse_netscape_cookies(cookies_path: Path) -> dict[str, str]:
 
     for line in content.splitlines():
         line = line.strip()
+        # HttpOnly cookies are exported as "#HttpOnly_<domain>", not a comment
+        line = line.removeprefix(HTTPONLY_PREFIX)
         # Skip comments and empty lines
         if not line or line.startswith("#"):
             continue
