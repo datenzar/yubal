@@ -349,6 +349,24 @@ class TestWriteM3U:
         content = m3u_path.read_text(encoding="utf-8")
         assert "../../Radiohead/1997 - OK Computer/01 - Airbag.opus" in content
 
+    def test_strip_emoji_from_filename(
+        self, sample_track: TrackMetadata, tmp_path: Path
+    ) -> None:
+        """Should drop emoji from the filename but keep them in #PLAYLIST."""
+        track_path = tmp_path / "Radiohead" / "1997 - OK Computer" / "01 - Airbag.opus"
+
+        m3u_path = write_m3u(
+            tmp_path,
+            "Christmas 🎄 Hits",
+            "PLtest12345678",
+            [(sample_track, track_path)],
+            strip_emoji=True,
+        )
+
+        assert m3u_path.name == "Christmas Hits [12345678].m3u"
+        content = m3u_path.read_text(encoding="utf-8")
+        assert "#PLAYLIST:Christmas 🎄 Hits\n" in content
+
     def test_different_ids_create_different_files(
         self, sample_track: TrackMetadata, tmp_path: Path
     ) -> None:

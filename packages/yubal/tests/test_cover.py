@@ -211,6 +211,24 @@ class TestWritePlaylistCover:
         assert not (tmp_path / "_Playlists").exists()
 
     @patch("yubal.utils.cover.fetch_cover")
+    def test_strip_emoji_from_filename(
+        self, mock_fetch: MagicMock, tmp_path: Path
+    ) -> None:
+        """Should name the cover like the M3U file when emoji are stripped."""
+        mock_fetch.return_value = b"\xff\xd8\xff\xe0"
+
+        cover_path = write_playlist_cover(
+            tmp_path,
+            "Christmas 🎄 Hits",
+            "PLtest12345678",
+            "https://example.com/cover.jpg",
+            strip_emoji=True,
+        )
+
+        assert cover_path is not None
+        assert cover_path.name == "Christmas Hits [12345678].jpg"
+
+    @patch("yubal.utils.cover.fetch_cover")
     def test_sanitizes_playlist_name(
         self, mock_fetch: MagicMock, tmp_path: Path
     ) -> None:

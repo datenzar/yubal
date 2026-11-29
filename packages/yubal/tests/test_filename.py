@@ -1023,3 +1023,36 @@ class TestFormatPlaylistFilename:
         """Should use fallback name for empty playlist name."""
         result = format_playlist_filename("", "abc12345678")
         assert result == "Untitled Playlist [12345678]"
+
+    def test_strips_emoji(self) -> None:
+        """Should drop emoji, keep umlauts and collapse the leftover spaces."""
+        result = format_playlist_filename(
+            "Weihnachtssongs 2026 🎄 🌟 Die größten Weihnachtshits  🎅",
+            "PLl03gJda-2ujRJnGBOEVKI99Smums0rMb",
+            strip_emoji=True,
+        )
+        assert result == "Weihnachtssongs 2026 Die größten Weihnachtshits [mums0rMb]"
+
+    def test_keeps_emoji_by_default(self) -> None:
+        """Should leave emoji alone unless stripping is requested."""
+        result = format_playlist_filename("Christmas 🎄", "abc12345678")
+        assert result == "Christmas 🎄 [12345678]"
+
+    def test_strips_composed_emoji(self) -> None:
+        """Should drop ZWJ sequences, skin tones, flags and keycaps entirely."""
+        result = format_playlist_filename(
+            "Family 👨‍👩‍👧 👍🏽 🇩🇪 1️⃣ Mix", "abc12345678", strip_emoji=True
+        )
+        assert result == "Family 1 Mix [12345678]"
+
+    def test_only_emoji_falls_back_to_untitled(self) -> None:
+        """Should use the fallback name when nothing but emoji remains."""
+        result = format_playlist_filename("🎄🎅", "abc12345678", strip_emoji=True)
+        assert result == "Untitled Playlist [12345678]"
+
+    def test_keeps_non_latin_scripts(self) -> None:
+        """Should keep letters of other scripts and ordinary punctuation."""
+        result = format_playlist_filename(
+            "日本の歌 - Best (2026) & More", "abc12345678", strip_emoji=True
+        )
+        assert result == "日本の歌 - Best (2026) & More [12345678]"

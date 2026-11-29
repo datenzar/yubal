@@ -69,6 +69,8 @@ class PlaylistDownloadConfig:
         cache_path: Directory for extraction cache. None disables caching.
         playlists_dir: Folder for M3U files and playlist covers, relative to
             the download base path.
+        strip_playlist_emoji: Drop emoji and other symbols from M3U and
+            playlist cover filenames.
     """
 
     download: DownloadConfig
@@ -79,3 +81,4 @@ class PlaylistDownloadConfig:
     apply_replaygain: bool = True
     cache_path: Path | None = None
     playlists_dir: str = DEFAULT_PLAYLISTS_DIR
+    strip_playlist_emoji: bool = False

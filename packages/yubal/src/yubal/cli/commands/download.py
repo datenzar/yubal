@@ -92,6 +92,13 @@ def download_cmd(
             help="Folder for M3U files and playlist covers, relative to OUTPUT.",
         ),
     ] = DEFAULT_PLAYLISTS_DIR,
+    strip_playlist_emoji: Annotated[
+        bool,
+        typer.Option(
+            "--strip-playlist-emoji",
+            help="Drop emoji and other symbols from playlist filenames.",
+        ),
+    ] = False,
 ) -> None:
     """Download tracks from a YouTube Music URL.
 
@@ -135,6 +142,7 @@ def download_cmd(
             max_items=max_items,
             apply_replaygain=not no_replaygain,
             playlists_dir=playlists_dir,
+            strip_playlist_emoji=strip_playlist_emoji,
         )
         service = PlaylistDownloadService(config, cookies_path=cookies)
 

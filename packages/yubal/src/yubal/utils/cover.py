@@ -134,6 +134,7 @@ def write_playlist_cover(
     *,
     ascii_filenames: bool = False,
     playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
+    strip_emoji: bool = False,
 ) -> Path | None:
     """Write a playlist cover image as a sidecar file.
 
@@ -148,6 +149,7 @@ def write_playlist_cover(
         cover_url: URL of the cover image to download.
         ascii_filenames: If True, transliterate unicode to ASCII in filenames.
         playlists_dir: Folder for the cover file, relative to base_path.
+        strip_emoji: If True, drop emoji and other symbols from the filename.
 
     Returns:
         Path to the written cover file, or None if no cover URL provided
@@ -177,7 +179,10 @@ def write_playlist_cover(
 
     # Build cover file path with ID suffix
     filename = format_playlist_filename(
-        playlist_name, playlist_id, ascii_filenames=ascii_filenames
+        playlist_name,
+        playlist_id,
+        ascii_filenames=ascii_filenames,
+        strip_emoji=strip_emoji,
     )
     cover_path = playlists_path / f"{filename}.jpg"
     cover_path.write_bytes(cover_data)

@@ -109,6 +109,10 @@ class Settings(BaseSettings):
         default=DEFAULT_PLAYLISTS_DIR,
         description="Folder for M3U files and playlist covers, relative to data",
     )
+    strip_playlist_emoji: bool = Field(
+        default=False,
+        description="Drop emoji and other symbols from playlist filenames",
+    )
 
     # UGC settings
     download_ugc: bool = Field(

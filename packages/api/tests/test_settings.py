@@ -292,3 +292,15 @@ class TestPlaylistsDir:
         monkeypatch.setenv("YUBAL_ROOT", str(TEST_ROOT))
         monkeypatch.setenv("YUBAL_PLAYLISTS_DIR", "Playlists")
         assert Settings().playlists_dir == "Playlists"
+
+
+class TestStripPlaylistEmoji:
+    """Tests for the playlist emoji setting."""
+
+    def test_default_off(self) -> None:
+        assert _create_settings().strip_playlist_emoji is False
+
+    def test_env_override(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("YUBAL_ROOT", str(TEST_ROOT))
+        monkeypatch.setenv("YUBAL_STRIP_PLAYLIST_EMOJI", "true")
+        assert Settings().strip_playlist_emoji is True

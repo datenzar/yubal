@@ -76,9 +76,11 @@ class PlaylistArtifactsService:
         *,
         ascii_filenames: bool = False,
         playlists_dir: str = DEFAULT_PLAYLISTS_DIR,
+        strip_emoji: bool = False,
     ) -> None:
         self._ascii_filenames = ascii_filenames
         self._playlists_dir = playlists_dir
+        self._strip_emoji = strip_emoji
 
     # ============================================================================
     # PUBLIC API - Main entry point for playlist artifact generation
@@ -198,6 +200,7 @@ class PlaylistArtifactsService:
             tracks,
             ascii_filenames=self._ascii_filenames,
             playlists_dir=self._playlists_dir,
+            strip_emoji=self._strip_emoji,
         )
         logger.info(
             "Generated M3U playlist: '%s'",
@@ -275,6 +278,7 @@ class PlaylistArtifactsService:
             playlist_info.cover_url,
             ascii_filenames=self._ascii_filenames,
             playlists_dir=self._playlists_dir,
+            strip_emoji=self._strip_emoji,
         )
         if cover_path:
             logger.info(
