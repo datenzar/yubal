@@ -37,7 +37,7 @@ WORKDIR /app
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Install runtime dependencies in a single layer:
-#   1. ffmpeg (static binary)
+#   1. ffmpeg (yt-dlp's FFmpeg-Builds, needs only glibc)
 #   2. rsgain (ReplayGain tagger, amd64 only)
 #   3. Cleanup temp packages
 #   4. Create non-root user
@@ -47,12 +47,18 @@ RUN set -eux \
     && apt-get update \
     && apt-get install -y --no-install-recommends curl xz-utils ca-certificates gosu \
     #
-    # --- ffmpeg (static) ---
+    # --- ffmpeg (yt-dlp's builds, linked only against glibc) ---
+    && case "$TARGETARCH" in \
+         amd64) ffmpeg_arch=linux64 ;; \
+         arm64) ffmpeg_arch=linuxarm64 ;; \
+         *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+       esac \
     && curl -fsSL --retry 3 --retry-delay 5 -o /tmp/ffmpeg.tar.xz \
-       "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-${TARGETARCH}-static.tar.xz" \
-    && tar -xJf /tmp/ffmpeg.tar.xz --strip-components=1 -C /usr/local/bin/ \
-       --wildcards '*/ffmpeg' '*/ffprobe' \
+       "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-${ffmpeg_arch}-gpl.tar.xz" \
+    && tar -xJf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin/ \
+       --wildcards '*/bin/ffmpeg' '*/bin/ffprobe' \
     && rm /tmp/ffmpeg.tar.xz \
+    && ffmpeg -hide_banner -version | head -n 1 \
     #
     # --- rsgain (amd64 only) ---
     && apt install -y rsgain \
